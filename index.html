@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CES 2027 · Robotics &amp; AI 参展商全览与搜索</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="hero-top">
+        <div class="brand-group">
+          <div class="brand-badge">CES 2027 · LAS VEGAS · JAN 6–9</div>
+          <h1>Robotics &amp; AI 参展公司全览</h1>
+          <p class="hero-sub">
+            基于 CES 2027 官方参展商目录实时整理，覆盖国内外全部 <strong>1,743</strong> 家机器人与人工智能参展企业，支持中英文名称、展位号、展馆、代表产品与简介全字段秒级检索。
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="btnSavedDrawer" class="btn btn-primary" type="button">
+            <span>★ 我的逛展清单</span>
+            <span id="savedCountBadge" class="pill-count">0</span>
+          </button>
+          <button id="btnExportCsv" class="btn btn-outline" type="button" title="导出当前筛选结果为 Excel CSV">
+            ⬇ 导出 CSV
+          </button>
+          <button id="btnTheme" class="btn btn-icon" type="button" title="切换深浅色主题" aria-label="切换主题">
+            🌙
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </header>
+
+  <section class="controls-sticky">
+    <div class="container">
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="搜索任何公司：英文名 / 中文名（如 宇树、智元、NVIDIA、Agility）/ 展位号（13331）/ 产品（灵巧手、Digit、激光雷达）..."
+            autocomplete="off"
+          />
+          <kbd class="kbd-hint">/</kbd>
+          <button id="btnClearSearch" class="clear-btn hidden" type="button" aria-label="清空搜索">✕</button>
+        </div>
+
+        <div class="quick-toggles">
+          <button id="toggleSpotlight" class="chip-toggle" type="button">✨ 重点推荐 (<span id="spotlightCount">0</span>)</button>
+          <button id="toggleSavedOnly" class="chip-toggle" type="button">★ 仅看已收藏</button>
+        </div>
+      </div>
+
+      <div class="filters-row">
+        <div class="segmented" role="group" aria-label="地区筛选">
+          <button class="seg-btn active" data-region="all" type="button">全部地区</button>
+          <button class="seg-btn" data-region="domestic" type="button">🇨🇳 国内/华企</button>
+          <button class="seg-btn" data-region="international" type="button">🌍 海外公司</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="类别筛选">
+          <button class="seg-btn active" data-cat="all" type="button">全部赛道</button>
+          <button class="seg-btn" data-cat="both" type="button">Robotics + AI</button>
+          <button class="seg-btn" data-cat="Robotics" type="button">Robotics</button>
+          <button class="seg-btn" data-cat="Artificial Intelligence" type="button">AI</button>
+        </div>
+
+        <select id="campusSelect" class="select-control" aria-label="按展馆筛选">
+          <option value="all">📍 全部展馆 / Campus</option>
+        </select>
+
+        <select id="countrySelect" class="select-control" aria-label="按国家/地区筛选">
+          <option value="all">🌐 全部国家/地区</option>
+        </select>
+
+        <select id="sortSelect" class="select-control" aria-label="排序方式">
+          <option value="recommended">排序：综合重点推荐</option>
+          <option value="booth">排序：按展馆与展位号（逛展推荐）</option>
+          <option value="name_asc">排序：英文名 A → Z</option>
+          <option value="name_desc">排序：英文名 Z → A</option>
+        </select>
+
+        <div class="view-switch" role="group" aria-label="视图切换">
+          <button id="viewGrid" class="view-btn active" type="button" title="卡片视图">⊞</button>
+          <button id="viewList" class="view-btn" type="button" title="紧凑列表视图">☰</button>
+        </div>
+      </div>
+
+      <div class="sector-bar" id="sectorBar" aria-label="细分领域标签">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-content">
+    <div class="results-meta">
+      <div id="resultsSummary" class="results-summary">正在加载参展商数据...</div>
+      <button id="btnResetFilters" class="link-btn hidden" type="button">重置全部筛选</button>
+    </div>
+
+    <div id="companyGrid" class="company-grid"></div>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">🧭</div>
+      <h3>未找到匹配的参展公司</h3>
+      <p>试试更换关键词、清空部分筛选条件，或使用公司英文/中文简称搜索。</p>
+      <button id="btnEmptyReset" class="btn btn-primary" type="button">重置筛选</button>
+    </div>
+
+    <div id="loadMoreWrap" class="load-more-wrap hidden">
+      <button id="btnLoadMore" class="btn btn-outline btn-lg" type="button">加载更多公司</button>
+      <div id="loadMoreInfo" class="load-more-info"></div>
+    </div>
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button id="btnCloseModal" class="modal-close" type="button" aria-label="关闭详情">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Saved Trip Drawer -->
+  <div id="savedDrawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="我的逛展清单">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2>★ 我的 CES 2027 逛展清单</h2>
+          <p class="drawer-sub">按展馆自动分组，方便现场规划步行路线</p>
+        </div>
+        <button id="btnCloseDrawer" class="modal-close static" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="drawer-actions">
+        <button id="btnExportSavedCsv" class="btn btn-primary btn-sm" type="button">⬇ 导出清单 CSV</button>
+        <button id="btnClearSaved" class="btn btn-outline btn-sm" type="button">清空清单</button>
+      </div>
+      <div id="savedDrawerBody" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>数据来源：CES 2027 官方参展商目录（exhibitors.ces.tech）+ 重点企业中文名/官网/产品深度整理。</div>
+      <div>提示：展位号可能随展前微调，出行前可点击任意卡片中的「CES 官方页」核对最新展位。</div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
